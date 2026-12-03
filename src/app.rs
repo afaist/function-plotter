@@ -1567,6 +1567,10 @@ impl eframe::App for PlotApp {
             self.viewport = Viewport::new();
             self.x_min = self.viewport.x_min;
             self.x_max = self.viewport.x_max;
+            // Помечаем все графики dirty — данные вычислены для старого x-диапазона,
+            // нужно пересчитать для нового (дефолтного)
+            self.mark_all_dirty();
+            // auto_y включён — recompute_all обновит Y-диапазон по новым данным
             self.auto_y = true;
             self.recompute_all();
         }

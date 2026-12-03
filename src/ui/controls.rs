@@ -623,6 +623,10 @@ pub fn show_controls_panel(app: &mut PlotApp, ctx: &Context, ui: &mut Ui) {
             app.viewport = Viewport::new();
             app.x_min = app.viewport.x_min;
             app.x_max = app.viewport.x_max;
+            // Помечаем все графики dirty — данные вычислены для старого x-диапазона,
+            // нужно пересчитать для нового (дефолтного)
+            app.mark_all_dirty();
+            // auto_y включён — recompute_all обновит Y-диапазон по новым данным
             app.auto_y = true;
             app.has_unsaved_changes = true;
             need_save_snapshot = true;
