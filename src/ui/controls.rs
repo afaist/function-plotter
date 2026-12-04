@@ -803,9 +803,10 @@ fn show_export_ui(app: &mut PlotApp, ctx: &Context, ui: &mut Ui, need_recompute:
         if let Some(ref p) = path {
             app.save_path = Some(p.clone());
             app.should_capture = true;
-            ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(egui::UserData {
-                data: None,
-            }));
+            let image_store = app.screenshot_image.clone();
+            ctx.request_screenshot(move |image| {
+                *image_store.lock().unwrap() = Some(image.as_ref().clone());
+            });
         }
     }
 
@@ -822,9 +823,10 @@ fn show_export_ui(app: &mut PlotApp, ctx: &Context, ui: &mut Ui, need_recompute:
         if let Some(ref p) = path {
             app.save_path = Some(p.clone());
             app.should_capture = true;
-            ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(egui::UserData {
-                data: None,
-            }));
+            let image_store = app.screenshot_image.clone();
+            ctx.request_screenshot(move |image| {
+                *image_store.lock().unwrap() = Some(image.as_ref().clone());
+            });
         }
     }
 
@@ -936,6 +938,11 @@ pub fn render_about_content(ui: &mut Ui, _current_theme: &crate::theme::ThemeKin
     ui.add_space(4.0);
     ui.label("Интерактивная программа для построения графиков функций");
     ui.label("с поддержкой производных, интегралов и экспорта.");
+    ui.add_space(4.0);
+    ui.strong("Версия 0.4.2");
+    ui.label("• Обновлён eframe/egui до 0.38");
+    ui.label("• Исправлен сброс масштаба — график отображается корректно");
+    ui.label("• Улучшен экспорт PNG");
     ui.add_space(4.0);
     ui.label("Rust + eframe/egui");
 }

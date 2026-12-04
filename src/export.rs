@@ -172,7 +172,7 @@ pub fn save_rect_to_png(
     let mut pixels = Vec::with_capacity(w * h * 4);
     for row in y..(y + h) {
         for col in x..(x + w) {
-            let color = screenshot.pixels[row * screenshot.width() + col];
+            let color = screenshot.pixels()[row * screenshot.width() + col];
             pixels.extend_from_slice(&color.to_array());
         }
     }

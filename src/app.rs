@@ -1,4 +1,5 @@
 use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use egui::{Color32, Pos2, Rect};
@@ -459,6 +460,8 @@ pub struct PlotApp {
     pub window_size: [f32; 2],
     /// Флаг: сделать скриншот
     pub should_capture: bool,
+    /// Промежуточное хранилище для screenshot callback
+    pub screenshot_image: Arc<Mutex<Option<epaint::ColorImage>>>,
     /// Координаты холста для обрезки скриншота
     pub graph_rect: Option<Rect>,
     /// Путь для сохранения скриншота
@@ -515,6 +518,7 @@ impl Default for PlotApp {
             last_canvas_rect: None,
             window_size: [1000.0, 700.0],
             should_capture: false,
+            screenshot_image: Arc::new(Mutex::new(None)),
             graph_rect: None,
             save_path: None,
             school_grid: false,
@@ -1668,28 +1672,15 @@ impl eframe::App for PlotApp {
                 );
             });
 
-        // --- Обработка скриншота ---
-        if self.should_capture {
-            let screenshot = ctx.input(|i| {
-                i.raw.events.iter().find_map(|event| {
-                    if let egui::Event::Screenshot { image, .. } = event {
-                        Some(image.clone())
-                    } else {
-                        None
-                    }
-                })
-            });
-            if let Some(screenshot) = screenshot {
-                self.should_capture = false;
-
-                if let (Some(rect), Some(save_path)) = (self.graph_rect, &self.save_path) {
-                    if let Err(e) = save_rect_to_png(&screenshot, rect, save_path) {
-                        self.status_msg = Some(StatusMessage::Error(format!("Ошибка PNG: {e}")));
-                        self.status_time = Some(Instant::now());
-                    }
+        // --- Обработка скриншота (egui 0.38+ callback) ---
+        if let Some(screenshot) = self.screenshot_image.lock().unwrap().take() {
+            if let (Some(rect), Some(save_path)) = (self.graph_rect, self.save_path.take()) {
+                if let Err(e) = save_rect_to_png(&screenshot, rect, &save_path) {
+                    self.status_msg = Some(StatusMessage::Error(format!("Ошибка PNG: {e}")));
+                    self.status_time = Some(Instant::now());
                 }
-                self.save_path = None;
             }
+            self.should_capture = false;
         }
     }
 }

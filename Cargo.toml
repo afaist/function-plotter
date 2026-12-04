@@ -1,6 +1,6 @@
 [package]
 name = "function-plotter"
-version = "0.4.1"
+version = "0.4.2"
 edition = "2024"
 description = "Программа для построения графиков функций"
 license = "MIT"
@@ -8,8 +8,9 @@ repository = "https://github.com/afaist/function-plotter"
 authors = ["Alexander Zinovev",]
 
 [dependencies]
-eframe = "0.36"
-egui = "0.36"
+eframe = "0.38"
+egui = "0.38"
+epaint = "0.38"
 image = { version = "0.25", features = ["png"] }
 mathexpr = "0.1.1"
 dirs = "7.0.0"
